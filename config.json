@@ -1,0 +1,10 @@
+{
+    "news_channel": "1533905665423184075",
+    "check_interval": 60,
+    "minimum_delay_minutes": 60,
+    "maximum_delay_minutes": 60,
+    "daily_limit": 24,
+    "breaking_news_role_id": null,
+    "max_article_age_hours": 24,
+    "posted_history_limit": 1000
+}
