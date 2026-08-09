@@ -71,12 +71,12 @@ class NewsBot(commands.Bot):
         else:
             logger.info("[3/5] All enabled sources already have RSS configured.")
 
-        logger.info("[4/5] Trending queue will be built on first fetch cycle / /start.")
+        logger.info("[4/5] Trending queue will be built on first fetch cycle / /news start.")
 
         self.scheduler = NewsScheduler(self, config, storage, source_manager)
         await self.tree.sync()
         logger.info("[5/5] Slash commands synced")
-        logger.info("[⏸] News Scheduler waiting for /start")
+        logger.info("[⏸] News Scheduler waiting for /news start")
 
     async def _discover_missing_feeds(self, sources: list[dict]):
         from utils.discovery import discover_rss
@@ -96,10 +96,24 @@ class NewsBot(commands.Bot):
 
     async def on_ready(self):
         logger.info("[✓] Bot Started — logged in as %s (%s)", self.user, self.user.id)
-        logger.info("[⏸] News Scheduler is paused until /start")
+        logger.info("[⏸] News Scheduler is paused until /news start")
+        await self._set_presence()
 
     async def on_resumed(self):
         logger.info("[✓] Discord session resumed")
+        await self._set_presence()
+
+    async def _set_presence(self):
+        try:
+            await self.change_presence(
+                activity=discord.Activity(
+                    type=discord.ActivityType.watching,
+                    name="Hashtag News | /news help",
+                ),
+                status=discord.Status.online,
+            )
+        except Exception:
+            logger.exception("Failed to set bot presence")
 
     async def close(self):
         if self.scheduler:
